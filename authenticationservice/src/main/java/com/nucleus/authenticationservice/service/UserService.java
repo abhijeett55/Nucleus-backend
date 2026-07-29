@@ -1,5 +1,6 @@
 package com.nucleus.authenticationservice.service;
 
+import com.nucleus.authenticationservice.dto.UserResponse;
 import com.nucleus.authenticationservice.model.*;
 import com.nucleus.authenticationservice.repository.*;
 import org.springframework.stereotype.Service;
@@ -31,5 +32,16 @@ public class UserService {
                                 .provider(provider)
                                 .build()
                 ));
+    }
+    
+    public UserResponse updateName(Long id, String name) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new IllegalStateException("User not found with id: " + id));
+
+        user.setName(name);
+
+        User savedUser = userRepository.save(user);
+
+        return UserResponse.fromEntity(savedUser);
     }
 }

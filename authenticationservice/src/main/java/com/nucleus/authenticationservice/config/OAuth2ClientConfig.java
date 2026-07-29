@@ -6,6 +6,7 @@ import org.springframework.security.config.oauth2.client.CommonOAuth2Provider;
 import org.springframework.security.oauth2.client.registration.*;
 
 
+
 @Configuration
 public class OAuth2ClientConfig {
 
