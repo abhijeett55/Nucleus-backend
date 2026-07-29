@@ -10,14 +10,17 @@ import org.springframework.security.oauth2.client.registration.*;
 @Configuration
 public class OAuth2ClientConfig {
 
-    @Value("{GITHUB_CLIENT_ID}")
+    @Value("${GITHUB_CLIENT_ID}")
     private String githubClient;
-    @Value("{GITHUB_CLIENT_SECRET}")
+
+    @Value("${GITHUB_CLIENT_SECRET}")
     private String githubClientSecret;
-    @Value("{GOOGLE_CLIENT_ID}")
+
+    @Value("${GOOGLE_CLIENT_ID}")
     private String googleClientId;
-    @Value("{GOOGLE_CLIENT_SECRET}")
-    private String gooogleClientSecret;
+
+    @Value("${GOOGLE_CLIENT_SECRET}")
+    private String googleClientSecret;
 
     @Bean
     public ClientRegistrationRepository clientRegistrationRepository() {
@@ -37,7 +40,7 @@ public class OAuth2ClientConfig {
     private ClientRegistration googleClientRegistration() {
         return CommonOAuth2Provider.GOOGLE.getBuilder("google")
         .clientId(googleClientId)
-        .clientSecret(gooogleClientSecret)
+        .clientSecret(googleClientSecret)
         .scope("openid", "profile", "email")
         .build();
     }
