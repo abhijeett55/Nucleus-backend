@@ -19,7 +19,7 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
     private final UserRepository userRepository;
     private final JwtService jwtService;
 
-    @Value("${FRONTEND_URL}")
+    @Value("${app.frontend-url}")
     private String frontendUrl;
 
     public OAuth2SuccessHandler(UserRepository userRepository, JwtService jwtService) {
