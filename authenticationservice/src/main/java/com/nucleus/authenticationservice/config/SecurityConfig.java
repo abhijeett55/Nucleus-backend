@@ -14,6 +14,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 import com.nucleus.authenticationservice.security.JwtAuthFilter;
 import com.nucleus.authenticationservice.security.OAuth2SuccessHandler;
+import com.nucleus.authenticationservice.security.RestAuthenticationEntryPoint;
 
 
 @Configuration
@@ -21,11 +22,15 @@ import com.nucleus.authenticationservice.security.OAuth2SuccessHandler;
 public class SecurityConfig {
 
     private final OAuth2SuccessHandler oAuth2SuccessHandler;
+    private final RestAuthenticationEntryPoint restAuthenticationEntryPoint;
     private final JwtAuthFilter jwtAuthFilter;
 
-    public SecurityConfig(OAuth2SuccessHandler oAuth2SuccessHandler, JwtAuthFilter jwtAuthFilter) {
+    public SecurityConfig(OAuth2SuccessHandler oAuth2SuccessHandler, 
+        JwtAuthFilter jwtAuthFilter,
+     RestAuthenticationEntryPoint restAuthenticationEntryPoint) {
         this.oAuth2SuccessHandler = oAuth2SuccessHandler;
         this.jwtAuthFilter = jwtAuthFilter;
+        this.restAuthenticationEntryPoint = restAuthenticationEntryPoint;
     }
 
     @Bean
@@ -33,6 +38,7 @@ public class SecurityConfig {
         http
                 .cors(cors -> {})
                 .csrf(AbstractHttpConfigurer::disable)
+                .exceptionHandling(ex -> ex.authenticationEntryPoint(restAuthenticationEntryPoint))
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/login",
