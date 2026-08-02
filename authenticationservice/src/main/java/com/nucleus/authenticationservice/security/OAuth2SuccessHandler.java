@@ -11,6 +11,8 @@ import org.springframework.security.oauth2.client.authentication.OAuth2Authentic
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
+import org.springframework.web.util.UriComponentsBuilder;
+
 import java.io.IOException;
 
 @Component
@@ -56,19 +58,23 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
 
         String jwt = jwtService.generateToken(user);
 
-        response.sendRedirect(frontendUrl + "/oauth-callback?token=" + jwt);
+        String redirectUrl = UriComponentsBuilder.fromUriString(frontendUrl + "/oauth-callback")
+            .queryParam("token", jwt)
+            .queryParam("id", user.getId())
+            .queryParam("email", user.getEmail())
+            .queryParam("name", user.getName())
+            .queryParam("provider", user.getProvider().name().toLowerCase())
+            .build()
+            .toUriString();
+        response.sendRedirect(redirectUrl);
     }
 
     private String extractEmail(OAuth2User user, String provider) {
         String email = user.getAttribute("email");
         if (email == null && "github".equals(provider)) {
-            // GitHub only returns email here if it's public on the user's profile.
-            // A private-email GitHub account needs a follow-up call to
-            // https://api.github.com/user/emails using the OAuth2AuthorizedClient's
-            // access token — flag if you want this added, since it needs an
-            // OAuth2AuthorizedClientService injected here too.
+            
             String login = user.getAttribute("login");
-            email = login + "@users.noreply.github.com"; // fallback placeholder, not a real inbox
+            email = login + "@users.noreply.github.com";
         }
         return email;
     }
@@ -76,7 +82,7 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
     private String extractName(OAuth2User user, String provider) {
         String name = user.getAttribute("name");
         if (name == null) {
-            name = user.getAttribute("login"); // GitHub fallback
+            name = user.getAttribute("login");
         }
         return name;
     }
