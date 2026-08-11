@@ -1,5 +1,7 @@
 package com.nucleus.templateservice.model;
 
+import java.util.List;
+
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -25,7 +27,8 @@ public class Template {
 
     private String icon;  
 
-    private String category; 
+    
+    private List<String> categories; 
 
     private String color;
 

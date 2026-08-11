@@ -1,5 +1,7 @@
 package com.nucleus.templateservice.dto;
 
+import java.util.List;
+
 import lombok.*;
 
 @Data
@@ -12,7 +14,7 @@ public class TemplateDto {
     private String price;
     private Integer usageCount;
     private String icon;
-    private String category;
+    private List<String> categories;
     private String color;
     private String description;
 }
