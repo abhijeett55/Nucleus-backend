@@ -19,14 +19,12 @@ public class UserController {
         this.userService = userService;
     }
 
-    // GET /api/users/profile — same data as /api/auth/me, kept here for a natural
-    // home once you add more user-management endpoints below (settings, etc.)
-    @GetMapping("/profile")
+    @GetMapping("/getprofile")
     public ResponseEntity<UserResponse> getProfile(@AuthenticationPrincipal User user) {
         return ResponseEntity.ok(UserResponse.fromEntity(user));
     }
 
-    @PatchMapping("/profile")
+    @PatchMapping("/updateprofile")
     public ResponseEntity<UserResponse> updateProfile(
             @AuthenticationPrincipal User user,
             @Valid @RequestBody UpdateProfileRequest request
