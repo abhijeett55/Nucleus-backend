@@ -9,13 +9,13 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-import com.nucleus.authenticationservice.security.JwtAuthFilter;
+import com.nucleus.authenticationservice.security.GatewayHeaderFilter;
 import com.nucleus.authenticationservice.security.OAuth2SuccessHandler;
 import com.nucleus.authenticationservice.security.RestAuthenticationEntryPoint;
-
 
 @Configuration
 @EnableWebSecurity
@@ -23,33 +23,33 @@ public class SecurityConfig {
 
     private final OAuth2SuccessHandler oAuth2SuccessHandler;
     private final RestAuthenticationEntryPoint restAuthenticationEntryPoint;
-    private final JwtAuthFilter jwtAuthFilter;
+    private final GatewayHeaderFilter gatewayHeaderFilter;
 
     public SecurityConfig(OAuth2SuccessHandler oAuth2SuccessHandler, 
-        JwtAuthFilter jwtAuthFilter,
-     RestAuthenticationEntryPoint restAuthenticationEntryPoint) {
+                          GatewayHeaderFilter gatewayHeaderFilter,
+                          RestAuthenticationEntryPoint restAuthenticationEntryPoint) {
         this.oAuth2SuccessHandler = oAuth2SuccessHandler;
-        this.jwtAuthFilter = jwtAuthFilter;
+        this.gatewayHeaderFilter = gatewayHeaderFilter;
         this.restAuthenticationEntryPoint = restAuthenticationEntryPoint;
     }
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                .cors(cors -> {})
                 .csrf(AbstractHttpConfigurer::disable)
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(restAuthenticationEntryPoint))
-                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
+                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)) // Required for OAuth2
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/login",
-                            "/api/auth/signup").permitAll()
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers("/api/auth/login", "/api/auth/signup").permitAll()
                         .requestMatchers("/oauth2/**", "/login/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .oauth2Login(oauth2 -> oauth2
                         .successHandler(oAuth2SuccessHandler)
                 )
-                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+                // Add the filter that reads the Gateway header
+                .addFilterBefore(gatewayHeaderFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

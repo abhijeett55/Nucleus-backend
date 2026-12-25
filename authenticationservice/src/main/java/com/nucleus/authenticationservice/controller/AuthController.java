@@ -30,6 +30,12 @@ public class AuthController {
         return ResponseEntity.ok(response);
     }
 
+    // @GetMapping("/profile")
+    // public ResponseEntity<UserResponse> getCurrentUser(@AuthenticationPrincipal User user) {
+    //     UserResponse response = UserResponse.fromEntity(user);
+    //     return ResponseEntity.ok(response);
+    // }
+    
     @GetMapping("/profile")
     public ResponseEntity<UserResponse> getCurrentUser(@AuthenticationPrincipal User user) {
         UserResponse response = UserResponse.fromEntity(user);

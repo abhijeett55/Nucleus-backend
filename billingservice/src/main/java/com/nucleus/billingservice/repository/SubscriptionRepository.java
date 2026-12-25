@@ -1,10 +1,10 @@
 package com.nucleus.billingservice.repository;
 
 import com.nucleus.billingservice.model.Subscription;
-import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
 
-public interface SubscriptionRepository extends MongoRepository<Subscription, String> {
+public interface SubscriptionRepository extends JpaRepository<Subscription, String> {
     Optional<Subscription> findByUserId(String userId);
 }

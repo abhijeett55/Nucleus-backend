@@ -1,0 +1,125 @@
+services:
+  postgres-db:
+    image: postgres:16-alpine
+    container_name: nucleus-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: nucleus
+    ports:
+      - "5440:5432"                 # host access only; containers use postgres-db:5432
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d nucleus"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # ---- Backends: no host ports; names below are the hostnames the gateway uses ----
+
+  auth-service:
+    build: ./authenticationservice
+    container_name: nucleus-auth-service
+    depends_on:
+      postgres-db: { condition: service_healthy }
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/nucleus?currentSchema=authentication
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 4
+    expose: ["8090"]
+    restart: unless-stopped
+
+  billing-service:
+    build: ./billingservice
+    container_name: nucleus-billing-service
+    depends_on:
+      postgres-db: { condition: service_healthy }
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/nucleus?currentSchema=billing
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 4
+    expose: ["8091"]
+    restart: unless-stopped
+
+  project-service:
+    build: ./projectservice
+    container_name: nucleus-project-service
+    depends_on:
+      postgres-db: { condition: service_healthy }
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/nucleus?currentSchema=project
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 4
+    expose: ["8092"]
+    restart: unless-stopped
+
+  templates-service:
+    build: ./templateservice
+    container_name: nucleus-templates-service
+    depends_on:
+      postgres-db: { condition: service_healthy }
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/nucleus?currentSchema=templates
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 4
+    expose: ["8093"]
+    restart: unless-stopped
+
+  playground-service:
+    build: ./playgroundservice
+    container_name: nucleus-playground-service
+    depends_on:
+      postgres-db: { condition: service_healthy }
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/nucleus?currentSchema=playground
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 4
+    expose: ["8094"]
+    restart: unless-stopped
+
+  problem-service:
+    build: ./problemservice
+    container_name: nucleus-problem-service
+    depends_on:
+      postgres-db: { condition: service_healthy }
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/nucleus?currentSchema=problem
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 4
+    expose: ["8095"]
+    restart: unless-stopped
+
+  # ---- Gateway: the only thing the browser talks to ----
+
+  gateway:
+    build: ./gateway
+    container_name: nucleus-gateway
+    depends_on:
+      - auth-service
+      - billing-service
+      - project-service
+      - templates-service
+      - playground-service
+      - problem-service
+    environment:
+      AUTH_SERVICE_URI:       http://auth-service:8090
+      BILLING_SERVICE_URI:    http://billing-service:8091
+      PROJECT_SERVICE_URI:    http://project-service:8092
+      TEMPLATES_SERVICE_URI:  http://templates-service:8093
+      PLAYGROUND_SERVICE_URI: http://playground-service:8094
+      PROBLEM_SERVICE_URI:    http://problem-service:8095
+    ports:
+      - "8100:8100"                 # host 8100 -> gateway 8100
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

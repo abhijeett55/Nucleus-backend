@@ -1,14 +1,10 @@
 package com.nucleus.templateservice.dto;
 
-import lombok.*;
-import java.util.*;
+import java.util.List;
 
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-public class TemplateListResponse {
-    private List<TemplateDto> templates;
-    private long total;
-    private int limit;
-    private int skip;
-}
+public record TemplateListResponse(
+    List<TemplateDto> templates,
+    long total,
+    int limit,
+    int skip
+) {}

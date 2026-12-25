@@ -1,36 +1,33 @@
 package com.nucleus.templateservice.model;
 
-import java.util.List;
-
-import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.index.Indexed;
-import org.springframework.data.mongodb.core.mapping.Document;
+import jakarta.persistence.*;
 import lombok.*;
 
-@Data
+import java.util.List;
+
+@Entity
+@Table(name = "templates") 
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Document(collection = "templates")
+@Builder
 public class Template {
 
     @Id
-    private String id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-    @Indexed(unique = true)
     private String name;
-
     private String author;
-
     private String price;
-
-    private Integer usageCount; 
-
-    private String icon;  
-
-    
-    private List<String> categories; 
-
+    private long usageCount;
+    private String icon;
     private String color;
+    private String description;
 
-    private String description; 
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "template_categories", joinColumns = @JoinColumn(name = "template_id"))
+    @Column(name = "category")
+    private List<String> categories; 
 }

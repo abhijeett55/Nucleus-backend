@@ -1,13 +1,18 @@
 package com.nucleus.templateservice.service;
+
 import com.nucleus.templateservice.dto.*;
 import com.nucleus.templateservice.model.*;
 import com.nucleus.templateservice.repository.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.data.mongodb.core.MongoTemplate;
-import org.springframework.data.mongodb.core.query.Criteria;
-import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.Predicate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -15,40 +20,61 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class TemplateServiceImpl implements TemplateService {
     private final TemplateRepository templateRepository;
-    private final MongoTemplate mongoTemplate;
 
     @Override
     public TemplateListResponse getTemplates(List<String> categories, String search, Integer limit, Integer skip) {
-        Query query = new Query();
-        Criteria criteria = new Criteria();
-
-        if (categories != null && !categories.isEmpty()) {
-            criteria = criteria.and("categories").in(categories);   // fixed field name
-        }
-        if (search != null && !search.isEmpty()) {
-            Criteria searchCriteria = new Criteria().orOperator(
-                Criteria.where("name").regex(search, "i"),
-                Criteria.where("author").regex(search, "i")
-            );
-            criteria = criteria.andOperator(searchCriteria);
-        }
-        query.addCriteria(criteria);
-
-        long total = mongoTemplate.count(query, Template.class);
         if (limit == null) limit = 20;
         if (skip == null) skip = 0;
-        query.with(Sort.by(Sort.Direction.DESC, "usageCount"));
-        query.skip(skip).limit(limit);
 
-        List<Template> templates = mongoTemplate.find(query, Template.class);
+        final int finalLimit = limit;
+        final int finalSkip = skip;
+
+        // 1. Build the JPA Specification (Dynamic query)
+        Specification<Template> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+
+            if (categories != null && !categories.isEmpty()) {
+                // 👇 THE FIX: Join the collection before using 'in'
+                Join<Template, String> categoryJoin = root.join("categories");
+                predicates.add(categoryJoin.in(categories));
+                query.distinct(true); // Prevents duplicate templates if multiple categories match
+            }
+            if (search != null && !search.isEmpty()) {
+                String searchPattern = "%" + search.toLowerCase() + "%";
+                predicates.add(cb.or(
+                        cb.like(cb.lower(root.get("name")), searchPattern),
+                        cb.like(cb.lower(root.get("author")), searchPattern)
+                ));
+            }
+
+            if (predicates.isEmpty()) {
+                return cb.conjunction(); 
+            }
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+
+        // 2. Count total matches for pagination
+        long total = templateRepository.count(spec);
+
+        // 3. Fetch paginated data
+        int totalToFetch = finalSkip + finalLimit;
+        Pageable pageable = PageRequest.of(0, totalToFetch, Sort.by(Sort.Direction.DESC, "usageCount"));
+        
+        List<Template> templates = templateRepository.findAll(spec, pageable).getContent()
+                .stream()
+                .skip(finalSkip)
+                .limit(finalLimit)
+                .collect(Collectors.toList());
+
         List<TemplateDto> dtos = templates.stream()
                 .map(this::toDto)
                 .collect(Collectors.toList());
-        return new TemplateListResponse(dtos, total, limit, skip);
+
+        return new TemplateListResponse(dtos, total, finalLimit, finalSkip);
     }
 
     @Override
-    public TemplateDto getTemplateById(String id) {
+    public TemplateDto getTemplateById(Long id) {
         Template template = templateRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Template not found"));
         return toDto(template);
@@ -87,14 +113,14 @@ public class TemplateServiceImpl implements TemplateService {
 
     private Template toEntity(TemplateDto dto) {
         Template template = new Template();
-        template.setName(dto.getName());
-        template.setAuthor(dto.getAuthor());
-        template.setPrice(dto.getPrice());
-        template.setUsageCount(dto.getUsageCount());
-        template.setIcon(dto.getIcon());
-        template.setCategories(dto.getCategories());
-        template.setColor(dto.getColor());
-        template.setDescription(dto.getDescription());
+        template.setName(dto.name());    
+        template.setAuthor(dto.author());         
+        template.setPrice(dto.price());           
+        template.setUsageCount(dto.usageCount());   
+        template.setIcon(dto.icon());              
+        template.setCategories(dto.categories());      
+        template.setColor(dto.color());               
+        template.setDescription(dto.description());
         return template;
     }
 }
