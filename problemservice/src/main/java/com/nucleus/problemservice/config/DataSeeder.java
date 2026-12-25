@@ -1,17 +1,24 @@
 package com.nucleus.problemservice.config;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nucleus.problemservice.dto.seed.SeedProblemDto;
 import com.nucleus.problemservice.dto.seed.SeedTestCaseDto;
-import com.nucleus.problemservice.model.*;
-import com.nucleus.problemservice.repository.*;
+import com.nucleus.problemservice.model.Problem;
+import com.nucleus.problemservice.model.TestCase;
+import com.nucleus.problemservice.model.Topic;
+import com.nucleus.problemservice.repository.ProblemRepository;
+import com.nucleus.problemservice.repository.TestCaseRepository;
+import com.nucleus.problemservice.repository.TopicRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.stereotype.Component;
 
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,33 +34,62 @@ public class DataSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        if (problemRepository.count() > 0) {
-            System.out.println("⚠️ Database already has problems. Skipping Seeder.");
-            return;
+        // Load all JSON files under resources/seed/
+        Resource[] resources = new PathMatchingResourcePatternResolver()
+                .getResources("classpath:seed/*.json");
+
+        List<SeedProblemDto> seedProblems = new ArrayList<>();
+
+        for (Resource resource : resources) {
+            try (InputStream inputStream = resource.getInputStream()) {
+                JsonNode root = objectMapper.readTree(inputStream);
+
+                if (root.isArray()) {
+                    seedProblems.addAll(
+                            objectMapper.convertValue(root, new TypeReference<List<SeedProblemDto>>() {})
+                    );
+                } else {
+                    seedProblems.add(objectMapper.treeToValue(root, SeedProblemDto.class));
+                }
+                System.out.println("📄 Loaded seed file: " + resource.getFilename());
+            }
         }
 
-        // 1. Read the JSON file from resources/seed/problems.json
-        InputStream inputStream = new ClassPathResource("seed/problems.json").getInputStream();
-        List<SeedProblemDto> seedProblems = objectMapper.readValue(inputStream, new TypeReference<>() {});
-
-        // 2. Keep track of topics we create so we don't duplicate them
         Map<String, Topic> topicMap = new HashMap<>();
+        int nextTopicOrder = (int) topicRepository.count() + 1;
+        int addedCount = 0;
 
         for (SeedProblemDto dto : seedProblems) {
-            // Setup or get the Topic
-            Topic topic = topicMap.computeIfAbsent(dto.getTopicName(), name -> 
-                topicRepository.findBySlug(name.toLowerCase().replace(" ", "-"))
-                    .orElseGet(() -> topicRepository.save(Topic.builder()
-                            .name(name)
-                            .slug(name.toLowerCase().replace(" ", "-"))
-                            .displayOrder(topicMap.size() + 1)
-                            .build()))
+            // Skip if this problem slug already exists in DB
+            if (problemRepository.findBySlug(dto.getSlug()).isPresent()) {
+                System.out.println("⏭️ Skipping existing problem: " + dto.getSlug());
+                continue;
+            }
+
+            String topicSlug = dto.getTopicName().toLowerCase().replace(" ", "-");
+
+            // Reuse topic if already loaded in this run or already in DB
+            final int order = nextTopicOrder;
+            boolean[] createdNewTopic = {false};
+
+            Topic topic = topicMap.computeIfAbsent(dto.getTopicName(), name ->
+                    topicRepository.findBySlug(topicSlug)
+                            .orElseGet(() -> {
+                                createdNewTopic[0] = true;
+                                return topicRepository.save(Topic.builder()
+                                        .name(name)
+                                        .slug(topicSlug)
+                                        .displayOrder(order)
+                                        .build());
+                            })
             );
 
-            // Convert the Language Map to a JSON String for the database
+            if (createdNewTopic[0]) {
+                nextTopicOrder++;
+            }
+
             String starterCodeJson = objectMapper.writeValueAsString(dto.getStarterCode());
 
-            // Save the Problem
             Problem problem = problemRepository.save(Problem.builder()
                     .title(dto.getTitle())
                     .slug(dto.getSlug())
@@ -63,7 +99,6 @@ public class DataSeeder implements CommandLineRunner {
                     .topic(topic)
                     .build());
 
-            // Save the Test Cases
             if (dto.getTestCases() != null) {
                 for (SeedTestCaseDto tc : dto.getTestCases()) {
                     testCaseRepository.save(TestCase.builder()
@@ -74,8 +109,15 @@ public class DataSeeder implements CommandLineRunner {
                             .build());
                 }
             }
+
+            addedCount++;
+            System.out.println("✅ Seeded problem: " + dto.getSlug());
         }
 
-        System.out.println("✅ Successfully seeded " + seedProblems.size() + " problems from JSON!");
+        if (addedCount == 0) {
+            System.out.println("ℹ️ No new problems to seed. Database is up to date.");
+        } else {
+            System.out.println("✅ Successfully seeded " + addedCount + " new problems!");
+        }
     }
 }

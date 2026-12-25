@@ -11,6 +11,6 @@ public class SeedProblemDto {
     private String difficulty;
     private String topicName;
     private String description;
-    private Map<String, String> starterCode; // Maps language -> code
+    private Map<String, String> starterCode;
     private List<SeedTestCaseDto> testCases;
 }
