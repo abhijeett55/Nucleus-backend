@@ -1,269 +1,533 @@
-# Nucleus Backend
+# Nucleus — Browser-Based Code Editor & Online IDE
 
 <p align="center">
-  <b>The backend infrastructure powering Nucleus — a browser-based code editor and online development environment.</b>
+  <img src="https://img.shields.io/badge/Status-Active%20Development-brightgreen?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black" />
+  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white" />
+  <img src="https://img.shields.io/badge/Vite-7-646CFF?style=for-the-badge&logo=vite&logoColor=white" />
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Java-Backend-orange?style=for-the-badge&logo=openjdk&logoColor=white" />
-  <img src="https://img.shields.io/badge/Spring%20Boot-Backend-6DB33F?style=for-the-badge&logo=springboot&logoColor=white" />
-  <img src="https://img.shields.io/badge/Architecture-Microservices-blue?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/Execution-Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" />
-  <img src="https://img.shields.io/badge/API-REST-success?style=for-the-badge" />
+  <a href="#-features">Features</a> •
+  <a href="#-tech-stack">Tech Stack</a> •
+  <a href="#-getting-started">Getting Started</a> •
+  <a href="#-architecture">Architecture</a> •
+  <a href="#-roadmap">Roadmap</a> •
+  <a href="#-contributing">Contributing</a>
 </p>
 
 ---
 
-## 📖 Overview
+## 🌟 About Nucleus
 
-**Nucleus Backend** provides the server-side infrastructure for Nucleus, a browser-based IDE designed to let developers create projects, manage files, write code, and execute programs through an online workspace.
+**Nucleus** is an open-source, browser-based development environment designed to make coding accessible, fast, and collaborative.
 
-The backend is organized into multiple service modules, separating authentication, billing, project management, and template management.
+It provides a complete coding workspace directly in your browser. No complicated installations, local configurations, or development environment setup required.
 
-It is responsible for handling application APIs, user-related operations, project data, and communication between the frontend and backend systems.
+Simply open Nucleus, create a project, and start coding.
 
-The broader Nucleus platform also uses asynchronous execution workflows, WebSocket communication, and Docker-based isolation for code execution.
+Nucleus aims to bring the essential capabilities of a modern IDE into a lightweight web application, combining a powerful code editor, virtual file system, live preview, and project-sharing capabilities.
 
-## ✨ Core Services
+### 🎯 Built For
 
-The repository is organized around the following services:
+- **Developers:** Quickly prototype ideas and experiment with code.
+- **Students & Learners:** Practice programming without configuring a local environment.
+- **Interview Preparation:** Write and test code in an accessible online workspace.
+- **Educators:** Share editable coding projects with students.
+- **Open-Source Community:** Build, extend, and contribute to an accessible development environment.
 
-### 1. Authentication Service
+---
 
-Responsible for user authentication and account-related operations.
+## ✨ Features
 
-- User registration and login.
-- Authentication and session handling.
-- OAuth integration with Google and GitHub.
-- JWT-based authentication workflows.
-- User identity management.
+### 📝 Code Editor
 
-### 2. Billing Service
+- CodeMirror 6-powered editor with syntax highlighting.
+- Support for JavaScript, TypeScript, HTML, CSS, JSON, and Markdown.
+- Virtual file and folder management.
+- Create, rename, and delete files and directories.
+- Multi-tab editing with instant file switching.
+- Undo and redo functionality.
+- Find and replace.
+- Bracket matching and automatic indentation.
+- Dark and light themes.
+- Keyboard shortcuts for common editing operations.
 
-Dedicated service for billing-related functionality.
+### ⚡ Runtime & Execution
 
-- Billing-related operations.
-- Integration with authenticated user workflows.
-- Separation of billing responsibilities from other application services.
+- Live HTML, CSS, and JavaScript preview.
+- Sandboxed iframe execution environment.
+- Console output capture and display.
+- ES module support through import maps.
+- CDN-based framework support, including React and Vue.
+- Automatic project persistence.
 
-### 3. Project Service
+### 🔗 Project Sharing
 
-Responsible for project-related operations within the Nucleus workspace.
+- Generate shareable project links.
+- Public read-only project views.
+- Fork shared projects into personal workspaces.
+- Export complete projects as ZIP archives.
+- Download individual project files.
 
-- Project management.
-- Project-related API operations.
-- Managing project information.
-- Supporting frontend project workflows.
+### 🔐 Authentication & Accounts
 
-### 4. Template Service
+- Email and password registration.
+- Secure login and form validation.
+- Password strength indicator.
+- OAuth authentication with GitHub and Google.
+- JWT-based authentication.
+- Automatic session handling.
+- Password reset through email links.
+- Personal dashboard.
+- Project history and account management.
 
-Responsible for template-related functionality.
+### 💾 Project Management
 
-- Template management.
-- Organizing reusable project templates.
-- Supporting template-based project workflows.
+- Persistent virtual file system.
+- Automatic saving of project changes.
+- Organized project workspaces.
+- Recently accessed projects.
+- Project-level file management.
 
-## 🏗️ Architecture
-
-Nucleus follows a service-oriented backend architecture, separating application responsibilities into independently organized components.
-
-```text
-                 ┌──────────────────────────┐
-                 │       Nucleus UI         │
-                 │      React + Vite        │
-                 └────────────┬─────────────┘
-                              │
-                     REST API / WebSocket
-                              │
-                 ┌────────────▼─────────────┐
-                 │       API Gateway        │
-                 └────────────┬─────────────┘
-                              │
-          ┌───────────────────┼───────────────────┐
-          │                   │                   │
-  ┌───────▼────────┐  ┌───────▼────────┐  ┌───────▼────────┐
-  │ Authentication │  │    Billing     │  │    Project     │
-  │    Service     │  │    Service     │  │    Service     │
-  └────────────────┘  └────────────────┘  └────────────────┘
-                              │
-                     ┌────────▼────────┐
-                     │ Template Service│
-                     └─────────────────┘
-
-                 ┌──────────────────────────┐
-                 │   Code Execution Layer   │
-                 │    Docker Isolation      │
-                 └──────────────────────────┘
-```
-
-*Conceptual architecture illustrating the platform's service responsibilities. Actual routing, communication paths, and deployment topology depend on the implementation.*
+---
 
 ## 🛠️ Tech Stack
 
-| Technology | Purpose |
+Nucleus is built using a modern frontend ecosystem with a separate backend API.
+
+| Layer | Technology |
 |---|---|
-| Java | Backend development |
-| Spring Boot | Backend application framework |
-| REST APIs | Frontend-backend communication |
-| WebSockets | Real-time communication |
-| JWT | Authentication |
-| OAuth 2.0 | Third-party authentication |
-| Docker | Isolated code execution |
-| Git | Version control |
+| Frontend Framework | React 19 |
+| Programming Language | TypeScript |
+| Build Tool | Vite |
+| Routing | React Router v7 |
+| Code Editor | CodeMirror 6 |
+| State Management | Zustand, React Context |
+| Styling | CSS3, CSS Custom Properties |
+| API Communication | REST APIs |
+| Authentication | JWT, OAuth 2.0 |
+| Backend | Node.js, Express.js |
+| Database | PostgreSQL |
+| Development Tools | Git, npm, ESLint |
 
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=java,spring,docker,postgres,git,maven" alt="Backend Technology Stack" />
-</p>
+### Technology Highlights
 
-## 📁 Repository Structure
+- **React + TypeScript:** Component-driven architecture with type safety.
+- **CodeMirror 6:** Extensible code-editing experience.
+- **Zustand:** Lightweight state management for project and editor state.
+- **PostgreSQL:** Persistent storage for users and project metadata.
+- **JWT + OAuth:** Authentication and authorization workflows.
+- **Vite:** Fast development server and optimized production builds.
+
+---
+
+## 📸 Screenshots
+
+Screenshots of the application will be added as development progresses.
+
+| Authentication | Dashboard | Code Editor |
+|---|---|---|
+| Login & Signup | Project Management | Development Workspace |
+| `Coming Soon` | `Coming Soon` | `Coming Soon` |
+
+Add application screenshots inside:
 
 ```text
-Nucleus-backend/
-│
-├── authenticationservice/
-│   └── ...
-│
-├── billingservice/
-│   └── ...
-│
-├── projectservice/
-│   └── ...
-│
-├── templateservice/
-│   └── ...
-│
-├── .gitignore
-├── GATEWAY.md
-└── README.md
+docs/
+└── screenshots/
+    ├── authentication.png
+    ├── dashboard.png
+    └── editor.png
 ```
 
-Each service has its own responsibility within the overall Nucleus backend ecosystem.
+---
 
-## 🔐 Authentication & Security
+## 🚀 Getting Started
 
-Authentication is an important part of the Nucleus platform.
-
-The authentication workflow supports:
-
-- User registration and login.
-- JWT-based authentication.
-- OAuth authentication with Google.
-- OAuth authentication with GitHub.
-- Protected application workflows.
-
-The backend handles authentication-related operations so that protected resources can be accessed through authenticated application requests.
-
-## ⚡ Code Execution Architecture
-
-One of the central capabilities of Nucleus is its browser-based coding and execution experience.
-
-The platform is designed around an asynchronous execution workflow:
-
-1. A user writes code in the browser-based editor.
-2. The frontend submits a code execution request.
-3. The backend processes the execution request.
-4. Docker provides an isolated execution environment.
-5. Execution results are returned to the frontend.
-6. WebSocket communication supports real-time execution-status updates.
-
-This approach separates the coding interface from the server-side execution process.
-
-## 🔌 API & Gateway
-
-The repository includes a `GATEWAY.md` document for gateway-related information.
-
-The gateway is intended to provide a central entry point for communication between the frontend and backend services.
-
-Typical gateway responsibilities in this architecture include:
-
-- Routing requests to appropriate services.
-- Centralizing API access.
-- Supporting authentication-related request handling.
-- Simplifying frontend-backend communication.
-
-Refer to `GATEWAY.md` for the repository's gateway-specific configuration and implementation details.
-
-## ⚙️ Getting Started
+Follow these instructions to run the Nucleus frontend locally.
 
 ### Prerequisites
 
-Before running the backend, make sure you have the required development tools:
+Make sure you have the following installed:
 
-- Java Development Kit (JDK)
-- Maven or Gradle, depending on the service build configuration
-- Docker
+- [Node.js](https://nodejs.org/) >= 20.0
+- npm >= 10
 - Git
-- Required environment configuration and database dependencies
-
-Verify your installations:
-
-```bash
-java -version
-docker --version
-git --version
-```
+- A running Nucleus backend API
 
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/abhijeett55/Nucleus-backend.git
+git clone https://github.com/YOUR_USERNAME/nucleus.git
+cd nucleus
 ```
 
-### 2. Navigate to the Repository
+### 2. Install Dependencies
 
 ```bash
-cd Nucleus-backend
+npm install
 ```
 
-### 3. Explore the Services
+### 3. Configure Environment Variables
+
+Create a `.env` file in the project root.
+
+```bash
+cp .env.example .env
+```
+
+Configure the required environment variables:
+
+```env
+VITE_API_URL=http://localhost:4000/api
+
+VITE_OAUTH_REDIRECT_URI=http://localhost:5173/auth/callback
+
+VITE_ENABLE_COLLAB=false
+VITE_ENABLE_PREVIEW=true
+```
+
+**Important:** All variables prefixed with `VITE_` are exposed to the browser. Never store API secrets, database credentials, OAuth client secrets, or private keys in frontend environment variables.
+
+### 4. Start the Development Server
+
+```bash
+npm run dev
+```
+
+Open the application:
 
 ```text
-authenticationservice/
-billingservice/
-projectservice/
-templateservice/
+http://localhost:5173
 ```
 
-Each service should be configured and started according to its own build configuration and application settings.
-
-### 4. Configure Environment Variables
-
-Configure the required environment variables for each service before starting the backend.
-
-Typical configuration areas include:
-
-- Database connection settings.
-- JWT authentication configuration.
-- Google OAuth credentials.
-- GitHub OAuth credentials.
-- Service URLs and ports.
-- Docker execution configuration.
-
-**Security:** Never commit passwords, API keys, OAuth client secrets, database credentials, or private keys to the repository.
-
-### 5. Build and Run
-
-Use the build system configured in each service.
-
-For a Maven-based Spring Boot service, the general commands are:
+### 5. Build for Production
 
 ```bash
-mvn clean install
-mvn spring-boot:run
+npm run build
 ```
 
-For a Gradle-based service:
+---
+
+## ⚙️ Environment Variables
+
+| Variable | Description | Default |
+|---|---|---|
+| `VITE_API_URL` | Backend API base URL | `http://localhost:4000/api` |
+| `VITE_OAUTH_REDIRECT_URI` | OAuth callback URL | `http://localhost:5173/auth/callback` |
+| `VITE_ENABLE_COLLAB` | Enables collaboration features | `false` |
+| `VITE_ENABLE_PREVIEW` | Enables live preview | `true` |
+
+### OAuth Configuration
+
+Register the following callback URL with the respective OAuth providers:
+
+```text
+http://localhost:5173/auth/callback
+```
+
+Supported providers:
+
+- GitHub OAuth
+- Google OAuth
+
+The production callback URL must also be registered with each provider.
+
+---
+
+## 🏗️ Architecture
+
+Nucleus follows a modular frontend architecture that separates authentication, editor functionality, project management, and API communication.
+
+### High-Level Architecture
+
+```text
+                  ┌──────────────────────┐
+                  │       Nucleus        │
+                  │     React + Vite     │
+                  └──────────┬───────────┘
+                             │
+                  ┌──────────▼───────────┐
+                  │      React Router   │
+                  └──────────┬───────────┘
+                             │
+              ┌──────────────┴──────────────┐
+              │                             │
+     ┌────────▼────────┐          ┌─────────▼────────┐
+     │ Authentication  │          │  IDE Workspace   │
+     │  JWT / OAuth    │          │  CodeMirror 6    │
+     └────────┬────────┘          └─────────┬────────┘
+              │                             │
+              └──────────────┬──────────────┘
+                             │
+                    ┌────────▼────────┐
+                    │   REST API      │
+                    │ Axios / Fetch   │
+                    └────────┬────────┘
+                             │
+                    ┌────────▼────────┐
+                    │  Express Server │
+                    └────────┬────────┘
+                             │
+                    ┌────────▼────────┐
+                    │   PostgreSQL    │
+                    └─────────────────┘
+```
+
+### Project Structure
+
+```text
+nucleus/
+│
+├── public/
+│   └── favicon.svg
+│
+├── src/
+│   ├── api/
+│   │   └── authApi.ts
+│   │
+│   ├── assets/
+│   │
+│   ├── components/
+│   │   ├── login/
+│   │   │   ├── LoginForm.tsx
+│   │   │   ├── SignForm.tsx
+│   │   │   ├── PasswordInput.tsx
+│   │   │   └── OAuthButtons.tsx
+│   │   │
+│   │   └── editor/
+│   │
+│   ├── hooks/
+│   │   └── useAuth.tsx
+│   │
+│   ├── pages/
+│   │   ├── LoginPage.tsx
+│   │   ├── SignPage.tsx
+│   │   ├── OAuthCallback.tsx
+│   │   └── DashboardPage.tsx
+│   │
+│   ├── styles/
+│   │   ├── app.css
+│   │   └── auth.css
+│   │
+│   ├── types/
+│   │   └── auth.ts
+│   │
+│   ├── validation/
+│   │   └── validations.ts
+│   │
+│   ├── App.tsx
+│   └── main.tsx
+│
+├── docs/
+│   └── screenshots/
+│
+├── .env.example
+├── .eslintrc.cjs
+├── index.html
+├── package.json
+├── tsconfig.json
+└── vite.config.ts
+```
+
+---
+
+## 🔐 Authentication Flow
+
+Nucleus supports email/password authentication and third-party OAuth authentication.
+
+### Email & Password Authentication
+
+```text
+LoginForm
+    │
+    ▼
+loginRequest({ email, password })
+    │
+    ▼
+Backend Authentication API
+    │
+    ▼
+{ token, user }
+    │
+    ▼
+AuthContext → Store Session
+    │
+    ▼
+Navigate to Dashboard
+```
+
+### OAuth Authentication
+
+```text
+OAuthButtons
+    │
+    ▼
+GitHub / Google Authorization
+    │
+    ▼
+Backend OAuth Handler
+    │
+    ▼
+OAuth Callback
+    │
+    ▼
+OAuthCallback Component
+    │
+    ▼
+Process Authentication Response
+    │
+    ▼
+Navigate to Dashboard
+```
+
+### Session Management
+
+- JWT-based session handling.
+- Authentication state managed through React Context.
+- Protected routes for authenticated users.
+- Session cleanup on unauthorized API responses.
+
+**Security note:** The current implementation stores JWT tokens in localStorage. A production deployment should evaluate secure, HttpOnly, SameSite cookies and appropriate CSRF protections. Silent token refresh is planned.
+
+---
+
+## 📜 Available Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start Vite development server |
+| `npm run build` | Type-check and generate production build |
+| `npm run preview` | Preview production build locally |
+| `npm run lint` | Run ESLint |
+| `npm run typecheck` | Run TypeScript compiler checks |
+
+---
+
+## 🗺️ Roadmap
+
+Nucleus is actively evolving. The following features represent the planned development direction.
+
+### Completed
+
+- [x] Email and password authentication.
+- [x] Form validation and password strength indicator.
+- [x] GitHub OAuth integration.
+- [x] Google OAuth integration.
+- [x] Authentication UI with dark theme.
+- [x] Dashboard foundation.
+
+### In Progress / Planned
+
+- [ ] Complete IDE workspace and editor integration.
+- [ ] Advanced virtual file system.
+- [ ] Automatic project persistence.
+- [ ] Live preview and execution improvements.
+- [ ] Project export and ZIP downloads.
+- [ ] Public project sharing and forking.
+- [ ] Real-time collaboration using Yjs and WebSockets.
+- [ ] Multi-language execution support.
+- [ ] Python runtime using Pyodide.
+- [ ] Go execution using WebAssembly.
+- [ ] Integrated browser terminal.
+- [ ] Git integration with GitHub.
+- [ ] AI-powered coding assistant and inline completions.
+- [ ] Public project gallery.
+- [ ] Silent JWT refresh.
+- [ ] Mobile-optimized editor experience.
+
+---
+
+## 🤝 Contributing
+
+Nucleus is an open-source project, and contributions from the community are welcome!
+
+Whether you're fixing bugs, improving the UI, implementing new features, or suggesting architectural improvements, your contributions are valuable.
+
+### How to Contribute
+
+1. Fork the repository.
+2. Create a new feature branch.
+3. Make your changes.
+4. Run linting and type checks.
+5. Commit your changes.
+6. Push your branch.
+7. Open a Pull Request.
+
+### Development Guidelines
+
+- Follow the existing project architecture.
+- Write clean, readable, and maintainable TypeScript.
+- Use meaningful component and variable names.
+- Follow the existing CSS design token system.
+- Avoid hard-coded colors.
+- Include screenshots for significant UI changes.
+- Test your changes before submitting a PR.
+
+### Recommended Commit Convention
+
+```text
+feat: add virtual file system
+fix: resolve editor state synchronization
+docs: update installation guide
+refactor: improve authentication flow
+style: improve dashboard responsiveness
+chore: update dependencies
+```
+
+### Before Submitting a Pull Request
 
 ```bash
-./gradlew build
-./gradlew bootRun
+npm run lint
+npm run typecheck
+npm run build
 ```
 
-*These are general Spring Boot commands. Check each service's build files and configuration before running them.*
+For major changes, consider opening an issue first to discuss the implementation approach.
 
-## 🔄 Development Workflow
+---
 
-The backend development workflow follows a modular approach:
+## 💡 Future Vision
 
-1. Identify the service responsible for the required functionality.
-2. Implement
+The long-term goal of Nucleus is to evolve beyond a browser-based text editor into a complete cloud development environment.
+
+Some of the areas we aim to explore include:
+
+- Cloud-based development workspaces.
+- Isolated and secure code execution.
+- Real-time collaborative programming.
+- AI-assisted development workflows.
+- Integrated version control.
+- Extensible runtime environments.
+
+The focus is to make development more accessible without sacrificing the capabilities developers expect from modern tools.
+
+---
+
+## 📄 License
+
+This project is licensed under the **MIT License**.
+
+See the [LICENSE](LICENSE) file for more information.
+
+---
+
+## ⭐ Support the Project
+
+If you find Nucleus useful:
+
+- Give the repository a ⭐ Star.
+- Fork the project.
+- Report bugs and suggest improvements.
+- Contribute new features.
+- Share Nucleus with other developers.
+
+Every contribution helps make Nucleus better.
+
+<p align="center">
+  **Built with ❤️ for developers, learners, and the open-source community.**
+  <br />
+  <sub>© 2026 Nucleus Contributors · MIT License</sub>
+</p>
